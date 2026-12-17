@@ -29,7 +29,17 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. No database install is needed: locally the app uses [PGlite](https://pglite.dev/) (Postgres running inside Node), stored in `.pglite/`. See [docs/architecture.md](docs/architecture.md).
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Applies migrations, then starts the dev server |
+| `npm run lint` | Checks code with ESLint |
+| `npm run typecheck` | Checks types with TypeScript |
+| `npm test` | Runs unit and integration tests (Vitest) |
+| `npm run test:coverage` | Runs tests with a coverage report in `coverage/` |
+| `npm run db:generate` | Creates a SQL migration after a schema change |
+| `npm run db:migrate` | Applies migrations to the current database |
 
 ## Licence
 
