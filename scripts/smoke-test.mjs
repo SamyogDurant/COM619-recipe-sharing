@@ -63,20 +63,27 @@ async function runCheck(check) {
 const results = [];
 for (const check of checks) results.push(await runCheck(check));
 
-const rows = results.map(
-  (r) => `| ${r.ok ? "✅" : "❌"} | ${r.name} | \`${r.path}\` | ${r.ms ?? "-"} | ${r.detail} |`,
-);
-const summary = [
-  `### Smoke test: ${baseUrl}`,
-  "",
-  "| | Check | Path | Time (ms) | Detail |",
-  "|---|---|---|---|---|",
-  ...rows,
-  "",
-].join("\n");
+// Full details (which include text returned by the site) go to the console log only.
+for (const r of results) {
+  console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}  ${r.path}  ${r.ms ?? "-"} ms  ${r.detail}`);
+}
 
-console.log(summary);
+// The job summary file only receives values we control (check names, paths, pass/fail and
+// timings). Response text from the network is never written to it, as flagged by CodeQL
+// (network data written to file).
 if (process.env.GITHUB_STEP_SUMMARY) {
+  const rows = results.map(
+    (r) =>
+      `| ${r.ok ? "✅" : "❌"} | ${r.name} | \`${r.path}\` | ${typeof r.ms === "number" ? r.ms : "-"} | ${r.ok ? "passed" : "failed (see log)"} |`,
+  );
+  const summary = [
+    "### Live site smoke test",
+    "",
+    "| | Check | Path | Time (ms) | Result |",
+    "|---|---|---|---|---|",
+    ...rows,
+    "",
+  ].join("\n");
   const { appendFileSync } = await import("node:fs");
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
 }
