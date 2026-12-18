@@ -81,6 +81,42 @@ test.describe("recipe sharing", () => {
     await expect(page.getByRole("heading", { name: "Your recipes" })).toHaveCount(0);
   });
 
+  test("an author edits, likes, favourites and deletes their recipe", async ({ page }) => {
+    await registerCook(page);
+    const title = `Edit me ${Date.now()}`;
+
+    await page.goto("/recipes/new");
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Ingredients").fill("2 eggs");
+    await page.getByLabel("Method").fill("Whisk.");
+    await page.getByRole("button", { name: "Publish recipe" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+    // Edit: the form is pre-filled, and the changes are saved
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page.getByLabel("Ingredients")).toHaveValue("2 eggs");
+    await page.getByLabel("Title").fill(title + " (edited)");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("heading", { name: title + " (edited)" })).toBeVisible();
+    const recipeUrl = page.url();
+
+    // Like and favourite
+    await page.getByRole("button", { name: /Like/ }).click();
+    await expect(page.getByRole("button", { name: /Liked · 1/ })).toBeVisible();
+    await page.getByRole("button", { name: /Favourite/ }).click();
+    await expect(page.getByRole("button", { name: /Favourited/ })).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("list", { name: "Your favourites", exact: true }).getByText(title + " (edited)")).toBeVisible();
+
+    // Delete, after confirming
+    await page.getByRole("list", { name: "Your favourites", exact: true }).getByText(title + " (edited)").click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto(recipeUrl);
+    await expect(page.getByText("This page could not be found.")).toBeVisible();
+  });
+
   test("the form explains what is wrong instead of saving bad input", async ({ page }) => {
     await registerCook(page);
     await page.goto("/recipes/new");

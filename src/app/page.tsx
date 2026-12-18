@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { RecipeCard } from "@/components/recipe-card";
 import { getDb } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
-import { listPublicRecipes, listRecipesByAuthor } from "@/server/recipes";
+import { listFavourites, listPublicRecipes, listRecipesByAuthor } from "@/server/recipes";
 
 export default function Home(props: PageProps<"/">) {
   return (
@@ -46,7 +46,7 @@ export default function Home(props: PageProps<"/">) {
 async function YourRecipes() {
   const user = await getCurrentUser();
   if (!user) return null;
-  const mine = await listRecipesByAuthor(getDb(), user.id);
+  const [mine, saved] = await Promise.all([listRecipesByAuthor(getDb(), user.id), listFavourites(getDb(), user.id)]);
   return (
     <section aria-labelledby="your-recipes" className="mb-10">
       <h2 id="your-recipes" className="mb-4 text-2xl font-semibold tracking-tight">
@@ -66,6 +66,16 @@ async function YourRecipes() {
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </ul>
+      )}
+      {saved.length > 0 && (
+        <>
+          <h2 className="mb-4 mt-10 text-2xl font-semibold tracking-tight">Your favourites</h2>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Your favourites">
+            {saved.map((recipe) => (
+              <RecipeCard key={recipe.id} recipe={recipe} />
+            ))}
+          </ul>
+        </>
       )}
       <h2 className="mt-10 text-2xl font-semibold tracking-tight">All recipes</h2>
     </section>

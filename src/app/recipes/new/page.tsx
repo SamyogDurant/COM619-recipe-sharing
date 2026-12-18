@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
+import { createRecipeAction } from "./actions";
 import { RecipeForm } from "./recipe-form";
 
 export const metadata: Metadata = { title: "New recipe" };
@@ -23,5 +24,5 @@ export default function NewRecipePage() {
 async function SignedInForm() {
   await connection(); // depends on who is signed in, so never prerender it
   await requireUser(); // guests are sent to /login
-  return <RecipeForm />;
+  return <RecipeForm action={createRecipeAction} />;
 }
