@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Samyog and Dashiel Mutanhaurwa
 
+import Link from "next/link";
+import { getSettings } from "@/server/profile";
+import { measurement } from "@/lib/measurements";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -28,6 +31,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
   const recipe = await getRecipe(getDb(), id, viewer?.id ?? null);
   if (!recipe) notFound();
 
+  const units = viewer ? (await getSettings(getDb(),viewer.id)).units : null;
   const facts = [
     recipe.servings && `Serves ${recipe.servings}`,
     recipe.prepMinutes !== null && `Prep ${minutes(recipe.prepMinutes)}`,
@@ -48,13 +52,13 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
       )}
       <h1 className="text-3xl font-bold tracking-tight">{recipe.title}</h1>
       <p className="mt-1 text-sm text-stone-500">
-        by {recipe.authorDisplayName ?? recipe.authorUsername}
+        by <Link className="underline" href={"/users/"+recipe.authorUsername}>{recipe.authorDisplayName ?? recipe.authorUsername}</Link>
         {recipe.visibility === "private" && (
           <span className="ml-2 rounded bg-stone-200 px-2 py-0.5 text-xs dark:bg-stone-800">Private</span>
         )}
       </p>
       {recipe.description && <p className="mt-4 text-lg text-stone-700 dark:text-stone-300">{recipe.description}</p>}
-      {facts.length > 0 && <p className="mt-4 text-sm font-medium text-amber-800">{facts.join(" · ")}</p>}
+      {facts.length > 0 && <p className="mt-4 text-sm font-medium text-amber-800 dark:text-amber-300">{facts.join(" · ")}</p>}
 
       <div className="mt-8 grid gap-8 md:grid-cols-[1fr_2fr]">
         <section>
@@ -62,7 +66,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
           <ul className="space-y-1">
             {recipe.ingredients.map((ing, i) => (
               <li key={i}>
-                {[ing.quantity, ing.unit].filter(Boolean).join(" ")}
+                {measurement(ing.quantity, ing.unit, units)}
                 {ing.quantity || ing.unit ? " " : ""}
                 {ing.name}
               </li>

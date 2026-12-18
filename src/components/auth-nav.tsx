@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
+import { getSettings } from "@/server/profile";
+import { getDb } from "@/db";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 
 async function AccountLinks() {
   const user = await getCurrentUser();
+  const theme = user ? (await getSettings(getDb(), user.id)).theme : "system";
   return user ? (
     <>
-      <span className="max-w-36 truncate">@{user.username}</span>
+      <Link
+        href="/profile"
+        data-theme={theme}
+        className="max-w-36 truncate underline"
+      >
+        @{user.username}
+      </Link>
       <Link href="/logout">Log out</Link>
     </>
   ) : (
