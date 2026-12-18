@@ -30,7 +30,7 @@ export const recipeInputSchema = z.object({
 export type RecipeInput = z.infer<typeof recipeInputSchema>;
 export type Ingredient = z.infer<typeof ingredientSchema>;
 
-const UNITS = "g|kg|mg|ml|l|tsp|tbsp|cups?|oz|lb|pinch|cloves?|pieces?";
+const UNITS = "g|kg|mg|ml|l|tsp|tbsp|cups?|fl oz|oz|lb|pinch|cloves?|pieces?";
 const INGREDIENT_LINE = new RegExp(`^(\\d+(?:[.,/]\\d+)?|\\d+ \\d/\\d)\\s*(${UNITS})?\\s+(.+)$`, "i");
 
 /** "200 g flour" -> { quantity: "200", unit: "g", name: "flour" }; "salt" -> { name: "salt" }. */

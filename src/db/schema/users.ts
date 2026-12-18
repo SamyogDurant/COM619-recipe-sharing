@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Samyog and Dashiel Mutanhaurwa
 
+import { images } from "./images";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { check, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
@@ -13,8 +15,10 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     displayName: text("display_name"),
     bio: text("bio"),
-    // Add the foreign key with ON DELETE SET NULL when the images table lands.
-    avatarImageId: uuid("avatar_image_id"),
+    avatarImageId: uuid("avatar_image_id").references(
+      (): AnyPgColumn => images.id,
+      { onDelete: "set null" },
+    ),
     theme: text("theme", { enum: ["light", "dark", "system"] })
       .notNull()
       .default("system"),

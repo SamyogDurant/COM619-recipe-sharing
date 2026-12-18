@@ -12,15 +12,19 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Account preference is rendered with the account link. Guests follow the OS. */
+@custom-variant dark {
+  &:where(html:has([data-theme="dark"]) *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not(:has([data-theme="light"])) *) { @slot; }
   }
 }
 
+html:has([data-theme="dark"]) { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  html:not(:has([data-theme="light"])) { color-scheme: dark; }
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
 }
