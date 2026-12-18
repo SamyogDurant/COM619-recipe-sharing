@@ -10,3 +10,4 @@
 export * from "./users";
 export * from "./images";
 export * from "./recipes";
+export * from "./comments";

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Samyog and Dashiel Mutanhaurwa
 
+import { listComments } from "@/server/comments";
+import Comments from "./comments";
 import Link from "next/link";
 import { getSettings } from "@/server/profile";
 import { measurement } from "@/lib/measurements";
@@ -82,6 +84,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
           </ol>
         </section>
       </div>
+      <Comments recipeId={id} signedIn={!!viewer} initial={await listComments(getDb(), id, viewer?.id ?? null)} />
     </article>
   );
 }
