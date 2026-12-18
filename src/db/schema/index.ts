@@ -8,3 +8,5 @@
 // then run `npm run db:generate` to create its migration.
 
 export * from "./users";
+export * from "./images";
+export * from "./recipes";
