@@ -46,11 +46,39 @@ test.describe("recipe sharing", () => {
     await expect(page.getByRole("listitem").filter({ hasText: "Cook in a hot pan." })).toBeVisible();
     const photo = page.getByRole("img", { name: title });
     await expect(photo).toBeVisible();
-    expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
     // Appears in search results on the home page
     await page.goto(`/?q=${encodeURIComponent(title)}`);
-    await expect(page.getByRole("list", { name: "Recipes" }).getByText(title)).toBeVisible();
+    await expect(page.getByRole("list", { name: "Recipes", exact: true }).getByText(title)).toBeVisible();
+  });
+
+  test("a private recipe appears under Your recipes but is hidden from everyone else", async ({ page }) => {
+    await registerCook(page);
+    const title = `Secret momos ${Date.now()}`;
+
+    await page.goto("/recipes/new");
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Ingredients").fill("500 g chicken mince");
+    await page.getByLabel("Method").fill("Fold and steam.");
+    await page.getByLabel("Only me").check();
+    await page.getByRole("button", { name: "Publish recipe" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    const recipeUrl = page.url();
+
+    // The author sees it, marked Private, in their own list but not in the public list
+    await page.goto("/");
+    const yours = page.getByRole("list", { name: "Your recipes", exact: true });
+    await expect(yours.getByText(title)).toBeVisible();
+    await expect(yours.getByText("Private").first()).toBeVisible();
+    await expect(page.getByRole("list", { name: "Recipes", exact: true }).getByText(title)).toHaveCount(0);
+
+    // A signed-out visitor gets a 404 for the recipe
+    await page.context().clearCookies();
+    await page.goto(recipeUrl);
+    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Your recipes" })).toHaveCount(0);
   });
 
   test("the form explains what is wrong instead of saving bad input", async ({ page }) => {

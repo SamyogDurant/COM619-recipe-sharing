@@ -57,6 +57,28 @@ export async function listPublicRecipes(
   return { items, page, pageSize: PAGE_SIZE, total };
 }
 
+export type OwnRecipeSummary = RecipeSummary & { visibility: "public" | "private" };
+
+/** All of one author's recipes, public and private, newest first. Only call this for the signed-in author. */
+export async function listRecipesByAuthor(db: Db, authorId: string, limit = 50): Promise<OwnRecipeSummary[]> {
+  return db
+    .select({
+      id: recipes.id,
+      title: recipes.title,
+      description: recipes.description,
+      imageId: recipes.imageId,
+      authorUsername: users.username,
+      authorDisplayName: users.displayName,
+      createdAt: recipes.createdAt,
+      visibility: recipes.visibility,
+    })
+    .from(recipes)
+    .innerJoin(users, eq(users.id, recipes.authorId))
+    .where(eq(recipes.authorId, authorId))
+    .orderBy(desc(recipes.createdAt), desc(recipes.id))
+    .limit(limit);
+}
+
 export type RecipeDetail = RecipeSummary & {
   authorId: string;
   visibility: "public" | "private";

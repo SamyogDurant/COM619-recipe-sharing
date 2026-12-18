@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { RecipeSummary } from "@/server/recipes";
 
-export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
+export function RecipeCard({ recipe }: { recipe: RecipeSummary & { visibility?: "public" | "private" } }) {
   return (
     <li>
       <Link
@@ -31,6 +31,11 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
         <div className="p-4">
           <h2 className="font-semibold text-stone-900 group-hover:text-amber-700 dark:text-stone-100">
             {recipe.title}
+            {recipe.visibility === "private" && (
+              <span className="ml-2 rounded bg-stone-200 px-2 py-0.5 align-middle text-xs font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                Private
+              </span>
+            )}
           </h2>
           {recipe.description && (
             <p className="mt-1 line-clamp-2 text-sm text-stone-600 dark:text-stone-400">{recipe.description}</p>
