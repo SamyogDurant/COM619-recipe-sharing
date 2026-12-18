@@ -6,7 +6,18 @@ import { createPgliteDatabase } from "@/db/client";
 import { users } from "@/db/schema";
 import { AppError } from "@/server/errors";
 import { getImageForViewer, saveImage } from "@/server/images";
-import { createRecipe, getRecipe, listPublicRecipes, listRecipesByAuthor, PAGE_SIZE } from "@/server/recipes";
+import {
+  createRecipe,
+  deleteRecipe,
+  getRecipe,
+  listFavourites,
+  listPublicRecipes,
+  listRecipesByAuthor,
+  PAGE_SIZE,
+  setFavourite,
+  setLike,
+  updateRecipe,
+} from "@/server/recipes";
 
 const database = createPgliteDatabase();
 const db = database.db;
@@ -138,5 +149,70 @@ describe("recipe images", () => {
     const big = new Uint8Array(1024 * 1024 + 1);
     big.set([0xff, 0xd8, 0xff]);
     await expect(saveImage(db, alice, big)).rejects.toMatchObject({ code: "PAYLOAD_TOO_LARGE", status: 413 });
+  });
+});
+
+describe("editing and deleting recipes", () => {
+  it("lets the author replace the details, ingredients and steps, keeping the photo", async () => {
+    const image = await saveImage(db, alice, PNG);
+    const { id } = await createRecipe(db, alice, recipe({ imageId: image.id }));
+    await updateRecipe(db, alice, id, recipe({ title: "Orange drizzle cake", ingredients: [{ name: "oranges" }], steps: ["Zest"] }));
+
+    expect(await getRecipe(db, id, alice)).toMatchObject({
+      title: "Orange drizzle cake",
+      imageId: image.id,
+      ingredients: [{ name: "oranges", quantity: null, unit: null }],
+      steps: ["Zest"],
+    });
+  });
+
+  it("treats another user's recipe as not found, so it cannot be edited or deleted", async () => {
+    const { id } = await createRecipe(db, alice, recipe());
+    await expect(updateRecipe(db, bob, id, recipe({ title: "Hacked" }))).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(deleteRecipe(db, bob, id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect((await getRecipe(db, id, alice))?.title).toBe("Lemon drizzle cake");
+  });
+
+  it("validates edits the same way as new recipes", async () => {
+    const { id } = await createRecipe(db, alice, recipe());
+    await expect(updateRecipe(db, alice, id, recipe({ steps: [] }))).rejects.toBeInstanceOf(AppError);
+  });
+
+  it("deletes the recipe together with its likes and favourites", async () => {
+    const { id } = await createRecipe(db, alice, recipe());
+    await setLike(db, bob, id, true);
+    await setFavourite(db, bob, id, true);
+    await deleteRecipe(db, alice, id);
+    expect(await getRecipe(db, id, alice)).toBeNull();
+    expect((await listFavourites(db, bob)).map((r) => r.id)).not.toContain(id);
+  });
+});
+
+describe("likes and favourites", () => {
+  it("counts each user's like once and can be undone", async () => {
+    const { id } = await createRecipe(db, alice, recipe());
+    await setLike(db, bob, id, true);
+    expect(await setLike(db, bob, id, true)).toEqual({ liked: true, likeCount: 1 });
+    expect(await setLike(db, alice, id, true)).toEqual({ liked: true, likeCount: 2 });
+    expect(await setLike(db, bob, id, false)).toEqual({ liked: false, likeCount: 1 });
+
+    expect(await getRecipe(db, id, alice)).toMatchObject({ likeCount: 1, likedByViewer: true });
+    expect(await getRecipe(db, id, bob)).toMatchObject({ likeCount: 1, likedByViewer: false });
+  });
+
+  it("lists a user's favourites, and drops ones that become private", async () => {
+    const { id } = await createRecipe(db, alice, recipe({ title: "Favourite pie" }));
+    await setFavourite(db, bob, id, true);
+    expect(await getRecipe(db, id, bob)).toMatchObject({ favouritedByViewer: true });
+    expect((await listFavourites(db, bob)).map((r) => r.title)).toContain("Favourite pie");
+
+    await updateRecipe(db, alice, id, recipe({ title: "Favourite pie", visibility: "private" }));
+    expect((await listFavourites(db, bob)).map((r) => r.id)).not.toContain(id);
+  });
+
+  it("does not let users like or favourite a private recipe they cannot see", async () => {
+    const { id } = await createRecipe(db, alice, recipe({ visibility: "private" }));
+    await expect(setLike(db, bob, id, true)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(setFavourite(db, bob, id, true)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
