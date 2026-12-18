@@ -41,6 +41,10 @@ Then open http://localhost:3000. No database install is needed: locally the app 
 | `npm run db:generate` | Creates a SQL migration after a schema change |
 | `npm run db:migrate` | Applies migrations to the current database |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for our workflow, code style, design guide and definition of done.
+
 ## Licence
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).
