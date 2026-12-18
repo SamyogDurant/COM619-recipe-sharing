@@ -40,7 +40,7 @@ Images (recipe photos and profile pictures) are stored as `bytea` in an `images`
 
 ## 3. Database connection
 
-`src/db/index.ts` exports a single `db` object. Nothing else opens a database connection.
+`src/db/index.ts` exports `getDb()`, which returns the single shared connection (opened on first use). Nothing else opens a database connection.
 
 | Environment | `DATABASE_URL` set? | Driver |
 |---|---|---|
