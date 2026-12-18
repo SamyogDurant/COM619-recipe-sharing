@@ -6,7 +6,7 @@ import { createPgliteDatabase } from "@/db/client";
 import { users } from "@/db/schema";
 import { AppError } from "@/server/errors";
 import { getImageForViewer, saveImage } from "@/server/images";
-import { createRecipe, getRecipe, listPublicRecipes, PAGE_SIZE } from "@/server/recipes";
+import { createRecipe, getRecipe, listPublicRecipes, listRecipesByAuthor, PAGE_SIZE } from "@/server/recipes";
 
 const database = createPgliteDatabase();
 const db = database.db;
@@ -95,6 +95,21 @@ describe("listing public recipes", () => {
     expect(page1.items).toHaveLength(PAGE_SIZE);
     expect(page2.items.length).toBeGreaterThan(0);
     expect(page2.items[0].id).not.toBe(page1.items[0].id);
+  });
+});
+
+describe("an author's own recipes", () => {
+  it("lists the author's public and private recipes, and nobody else's", async () => {
+    const carol = await makeUser("carol");
+    await createRecipe(db, carol, recipe({ title: "Carol public stew" }));
+    await createRecipe(db, carol, recipe({ title: "Carol secret curry", visibility: "private" }));
+
+    const mine = await listRecipesByAuthor(db, carol);
+    expect(mine.map((r) => [r.title, r.visibility])).toEqual([
+      ["Carol secret curry", "private"],
+      ["Carol public stew", "public"],
+    ]);
+    expect((await listRecipesByAuthor(db, bob)).map((r) => r.title)).not.toContain("Carol secret curry");
   });
 });
 

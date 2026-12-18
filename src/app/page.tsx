@@ -6,7 +6,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { RecipeCard } from "@/components/recipe-card";
 import { getDb } from "@/db";
-import { listPublicRecipes } from "@/server/recipes";
+import { getCurrentUser } from "@/lib/auth";
+import { listPublicRecipes, listRecipesByAuthor } from "@/server/recipes";
 
 export default function Home(props: PageProps<"/">) {
   return (
@@ -30,10 +31,44 @@ export default function Home(props: PageProps<"/">) {
           </button>
         </form>
       </section>
+      <Suspense fallback={null}>
+        <YourRecipes />
+      </Suspense>
       <Suspense fallback={<p className="text-center text-stone-500">Loading recipes…</p>}>
         <RecipeGrid searchParams={props.searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+// Shown only to signed-in users: their own recipes, including private ones, which never
+// appear in the public list or search.
+async function YourRecipes() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const mine = await listRecipesByAuthor(getDb(), user.id);
+  return (
+    <section aria-labelledby="your-recipes" className="mb-10">
+      <h2 id="your-recipes" className="mb-4 text-2xl font-semibold tracking-tight">
+        Your recipes
+      </h2>
+      {mine.length === 0 ? (
+        <p className="text-stone-500">
+          You have not shared any recipes yet.{" "}
+          <Link href="/recipes/new" className="text-amber-700 underline">
+            Share your first one
+          </Link>
+          .
+        </p>
+      ) : (
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Your recipes">
+          {mine.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} />
+          ))}
+        </ul>
+      )}
+      <h2 className="mt-10 text-2xl font-semibold tracking-tight">All recipes</h2>
+    </section>
   );
 }
 
