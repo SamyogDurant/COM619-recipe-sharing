@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.shell {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: clamp(1rem, 4vw, 4rem);
+  background: #f7f6ee;
+  color: #23382d;
+  color-scheme: light;
+}
+.card {
+  width: min(100%, 28rem);
+  background: white;
+  border: 1px solid #dedfd6;
+  border-radius: 1.5rem;
+  padding: clamp(1.4rem, 4vw, 2.5rem);
+  box-shadow: 0 14px 42px #2d3b2510;
+}
+.card h1 {
+  font:
+    600 clamp(1.7rem, 5vw, 2.25rem)/1.12 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.card p {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+.card a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.card label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 1.2rem 0;
+}
+.card input {
+  display: block;
+  width: 100%;
+  padding: 0.66rem 0.85rem;
+  margin: 0.32rem 0;
+  border: 1px solid #adb8ac;
+  border-radius: 0.65rem;
+  font: 400 1rem/1.5 system-ui;
+}
+.card small {
+  font-weight: 400;
+}
+.card button {
+  border-radius: 2rem;
+  background: #20553c;
+  color: white;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+.card button:hover {
+  background: #143a29;
+}
+.card button:disabled {
+  opacity: 0.65;
+}
+.card [role="alert"] {
+  color: #a12e12;
+}
+.card :focus-visible {
+  outline: 3px solid #bb632a;
+  outline-offset: 2px;
+}

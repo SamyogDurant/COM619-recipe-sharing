@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Samyog and Dashiel Mutanhaurwa
 
-import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+
+async function registerCook(page: Page) {
+  const username = "cook_" + randomUUID().slice(0, 8);
+  const response = await page.request.post("/api/auth/register", {
+    data: { username, email: username + "@example.invalid", password: randomUUID() },
+  });
+  expect(response.status()).toBe(201);
+}
 
 // One small PNG (8x8) used as the recipe photo.
 const PNG = Buffer.from(
@@ -17,6 +26,7 @@ test.describe("recipe sharing", () => {
   });
 
   test("a user creates a recipe with a photo, then finds it by searching", async ({ page }) => {
+    await registerCook(page);
     const title = `Test pancakes ${Date.now()}`;
 
     await page.goto("/");
@@ -44,6 +54,7 @@ test.describe("recipe sharing", () => {
   });
 
   test("the form explains what is wrong instead of saving bad input", async ({ page }) => {
+    await registerCook(page);
     await page.goto("/recipes/new");
     await page.getByLabel("Title").fill("Toast");
     await page.getByLabel("Ingredients").fill("bread");
