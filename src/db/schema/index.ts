@@ -7,4 +7,4 @@
 // When you add a file, re-export it here, e.g. `export * from "./users";`
 // then run `npm run db:generate` to create its migration.
 
-export {};
+export * from "./users";
