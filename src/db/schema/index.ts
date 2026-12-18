@@ -11,3 +11,5 @@ export * from "./users";
 export * from "./images";
 export * from "./recipes";
 export * from "./social";
+
+export * from "./comments";
