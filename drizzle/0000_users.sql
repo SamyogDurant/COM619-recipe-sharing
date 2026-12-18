@@ -1,0 +1,21 @@
+CREATE TABLE "users" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"email" text NOT NULL,
+	"username" text NOT NULL,
+	"password_hash" text NOT NULL,
+	"display_name" text,
+	"bio" text,
+	"avatar_image_id" uuid,
+	"theme" text DEFAULT 'system' NOT NULL,
+	"units" text DEFAULT 'metric' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "users_email_unique" UNIQUE("email"),
+	CONSTRAINT "users_username_unique" UNIQUE("username"),
+	CONSTRAINT "users_email_normalised" CHECK ("users"."email" = lower(btrim("users"."email")) AND length("users"."email") > 0),
+	CONSTRAINT "users_username_format" CHECK ("users"."username" ~ '^[a-z0-9_]{3,30}$'),
+	CONSTRAINT "users_display_name_length" CHECK (char_length("users"."display_name") <= 60),
+	CONSTRAINT "users_bio_length" CHECK (char_length("users"."bio") <= 500),
+	CONSTRAINT "users_theme_allowed" CHECK ("users"."theme" IN ('light', 'dark', 'system')),
+	CONSTRAINT "users_units_allowed" CHECK ("users"."units" IN ('metric', 'imperial'))
+);
