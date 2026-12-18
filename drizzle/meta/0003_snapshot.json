@@ -1,5 +1,5 @@
 {
-  "id": "3f1d15a5-e095-4c85-89d7-d860b22213e5",
+  "id": "5e70f492-dac5-4ce7-820f-4d5808adc802",
   "prevId": "45b14c52-edeb-4ec1-ad54-9da3101a4a94",
   "version": "7",
   "dialect": "postgresql",
@@ -516,32 +516,19 @@
       },
       "isRLSEnabled": false
     },
-    "public.comments": {
-      "name": "comments",
+    "public.favourites": {
+      "name": "favourites",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
+        "user_id": {
+          "name": "user_id",
           "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "primaryKey": false,
+          "notNull": true
         },
         "recipe_id": {
           "name": "recipe_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "author_id": {
-          "name": "author_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -551,27 +538,14 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
         }
       },
       "indexes": {
-        "comments_recipe_created_idx": {
-          "name": "comments_recipe_created_idx",
+        "favourites_recipe_id_idx": {
+          "name": "favourites_recipe_id_idx",
           "columns": [
             {
               "expression": "recipe_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -584,9 +558,22 @@
         }
       },
       "foreignKeys": {
-        "comments_recipe_id_recipes_id_fk": {
-          "name": "comments_recipe_id_recipes_id_fk",
-          "tableFrom": "comments",
+        "favourites_user_id_users_id_fk": {
+          "name": "favourites_user_id_users_id_fk",
+          "tableFrom": "favourites",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "favourites_recipe_id_recipes_id_fk": {
+          "name": "favourites_recipe_id_recipes_id_fk",
+          "tableFrom": "favourites",
           "tableTo": "recipes",
           "columnsFrom": [
             "recipe_id"
@@ -596,13 +583,83 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "favourites_user_id_recipe_id_pk": {
+          "name": "favourites_user_id_recipe_id_pk",
+          "columns": [
+            "user_id",
+            "recipe_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.likes": {
+      "name": "likes",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
         },
-        "comments_author_id_users_id_fk": {
-          "name": "comments_author_id_users_id_fk",
-          "tableFrom": "comments",
+        "recipe_id": {
+          "name": "recipe_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "likes_recipe_id_idx": {
+          "name": "likes_recipe_id_idx",
+          "columns": [
+            {
+              "expression": "recipe_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "likes_user_id_users_id_fk": {
+          "name": "likes_user_id_users_id_fk",
+          "tableFrom": "likes",
           "tableTo": "users",
           "columnsFrom": [
-            "author_id"
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "likes_recipe_id_recipes_id_fk": {
+          "name": "likes_recipe_id_recipes_id_fk",
+          "tableFrom": "likes",
+          "tableTo": "recipes",
+          "columnsFrom": [
+            "recipe_id"
           ],
           "columnsTo": [
             "id"
@@ -611,15 +668,18 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "comments_body_length": {
-          "name": "comments_body_length",
-          "value": "char_length(\"comments\".\"body\") BETWEEN 1 AND 1000 AND btrim(\"comments\".\"body\") <> ''"
+      "compositePrimaryKeys": {
+        "likes_user_id_recipe_id_pk": {
+          "name": "likes_user_id_recipe_id_pk",
+          "columns": [
+            "user_id",
+            "recipe_id"
+          ]
         }
       },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     }
   },

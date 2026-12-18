@@ -13,6 +13,7 @@ import { Suspense } from "react";
 import { getDb } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getRecipe } from "@/server/recipes";
+import { RecipeActions } from "./recipe-actions";
 
 export default function RecipePage(props: PageProps<"/recipes/[id]">) {
   return (
@@ -59,6 +60,14 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
           <span className="ml-2 rounded bg-stone-200 px-2 py-0.5 text-xs dark:bg-stone-800">Private</span>
         )}
       </p>
+      <RecipeActions
+        recipeId={recipe.id}
+        signedIn={viewer !== null}
+        isAuthor={recipe.isAuthor}
+        likeCount={recipe.likeCount}
+        liked={recipe.likedByViewer}
+        favourited={recipe.favouritedByViewer}
+      />
       {recipe.description && <p className="mt-4 text-lg text-stone-700 dark:text-stone-300">{recipe.description}</p>}
       {facts.length > 0 && <p className="mt-4 text-sm font-medium text-amber-800 dark:text-amber-300">{facts.join(" · ")}</p>}
 

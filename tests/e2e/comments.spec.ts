@@ -48,7 +48,10 @@ test("only the comment author can edit or delete a comment", async ({
   await page.getByRole("button", { name: "Save edit" }).click();
   await expect(page.getByText("Added garlic", { exact: true })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+await page
+  .getByRole("list", { name: "Recipe comments" })
+  .getByRole("button", { name: "Delete", exact: true })
+  .click();
   await expect(
     page.getByRole("heading", { name: "Comments (0)" }),
   ).toBeVisible();
