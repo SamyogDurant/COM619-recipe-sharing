@@ -1,0 +1,39 @@
+name: Live site monitoring
+
+# Synthetic monitoring of the deployed application: checks the home page, the health
+# API and the metrics API. Runs every 30 minutes, after every successful production
+# deployment from Vercel, and on demand. A failure fails the run and GitHub emails us.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    name: Smoke test live site
+    # For deployment events, only test successful production deployments
+    # (preview deployments are behind Vercel's login protection).
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TARGET_URL: ${{ github.event.deployment_status.environment_url || vars.PRODUCTION_URL || 'https://com-619-recipe-sharing.vercel.app' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run smoke test against ${{ env.TARGET_URL }}
+        run: node scripts/smoke-test.mjs "$TARGET_URL"

@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Database drivers load native/WebAssembly files at runtime, so Next.js must not bundle them.
-  serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  serverExternalPackages: ["@electric-sql/pglite", "pg", "pino"],
   turbopack: {
     rules: {
       "*.css": {
