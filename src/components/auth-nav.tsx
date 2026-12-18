@@ -15,7 +15,7 @@ async function AccountLinks() {
       <Link href="/login">Log in</Link>
       <Link
         href="/register"
-        className="rounded-full bg-emerald-900 px-4 py-2 text-white"
+        className="rounded-full bg-amber-800 px-4 py-2 text-white"
       >
         Sign up
       </Link>
@@ -24,19 +24,10 @@ async function AccountLinks() {
 }
 export default function AuthNav() {
   return (
-    <nav
-      aria-label="Account"
-      className="flex min-h-16 items-center gap-4 border-b border-neutral-200 px-4 py-3 text-sm font-medium sm:px-10"
-    >
-      <Link
-        href="/"
-        className="mr-auto font-serif text-2xl font-bold tracking-tight"
-      >
-        Forkful
-      </Link>
+    <div className="flex items-center gap-3 text-sm font-medium">
       <Suspense fallback={<span aria-label="Loading account">…</span>}>
         <AccountLinks />
       </Suspense>
-    </nav>
+    </div>
   );
 }

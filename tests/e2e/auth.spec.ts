@@ -2,8 +2,8 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-test("register, refresh, log out and log back in", async ({ page }) => {
-  const base = process.env.FORKFUL_E2E_URL || "http://127.0.0.1:3000";
+test("register, refresh, log out and log back in", async ({ page, baseURL }) => {
+  const base = baseURL ?? "http://127.0.0.1:3200";
   if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname)) {
     throw new Error("Run this account-creating test against a local database.");
   }

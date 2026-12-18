@@ -13,8 +13,12 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/**/*.ts", "src/**/*.tsx"],
+      // Business logic is measured here; pages and route handlers are covered by the
+      // Playwright end-to-end tests in tests/e2e.
+      include: ["src/server/**/*.ts", "src/db/**/*.ts", "src/lib/**/*.ts"],
       reporter: ["text", "html", "json-summary"],
+      // CI fails if coverage drops below these levels.
+      thresholds: { lines: 80, functions: 75, branches: 75, statements: 80 },
     },
   },
 });
